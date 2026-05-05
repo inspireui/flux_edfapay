@@ -1,0 +1,22 @@
+name: flux_edfapay_native
+description: Android implementation of EdfaPay SoftPOS for FluxStore (Tap-on-Phone).
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flux_edfapay_interface:
+    path: ../flux_edfapay_interface
+  edfapay_softpos_sdk: 1.0.6+6
+
+flutter:
+  plugin:
+    implements: flux_edfapay_interface
+    platforms:
+      android:
+        package: com.inspireui.flux_edfapay_native
+        dartPluginClass: FluxEdfapayNative

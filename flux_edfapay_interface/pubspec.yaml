@@ -1,0 +1,12 @@
+name: flux_edfapay_interface
+description: Platform-agnostic interface for the EdfaPay SoftPOS payment flow used by FluxStore.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: 2.1.8
