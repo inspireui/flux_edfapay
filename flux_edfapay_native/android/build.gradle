@@ -2,12 +2,14 @@ group 'com.inspireui.flux_edfapay_native'
 version '1.0-SNAPSHOT'
 
 buildscript {
+    ext.kotlin_version = '2.1.0'
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
 
@@ -19,6 +21,7 @@ rootProject.allprojects {
 }
 
 apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
 
 // EdfaPay SoftPOS partner repo credentials are hard-coded in the host app's
 // android/settings.gradle (they are public shared creds from EdfaPay docs).
@@ -35,6 +38,14 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
     }
 
     // Required by EdfaPay SoftPOS SDK to avoid duplicate META-INF files

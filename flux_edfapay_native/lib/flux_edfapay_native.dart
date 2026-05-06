@@ -5,6 +5,7 @@ import 'dart:io' show Platform;
 
 import 'package:edfapay_softpos_sdk/edfapay_plugin.dart' as sdk;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flux_edfapay_interface/flux_edfapay_interface.dart';
 
 /// Android implementation of [EdfaPayPlatform] backed by the EdfaPay
@@ -12,6 +13,10 @@ import 'package:flux_edfapay_interface/flux_edfapay_interface.dart';
 /// `flux_edfapay_native` is added to the host pubspec.
 class FluxEdfapayNative extends EdfaPayPlatform {
   FluxEdfapayNative() : super();
+
+  static const MethodChannel _capabilities = MethodChannel(
+    'com.inspireui.flux_edfapay_native/capabilities',
+  );
 
   /// Called by the Flutter plugin registrar generated from pubspec
   /// `dartPluginClass`. Sets this implementation as the active one.
@@ -33,6 +38,24 @@ class FluxEdfapayNative extends EdfaPayPlatform {
       return Platform.isAndroid;
     } catch (_) {
       return false;
+    }
+  }
+
+  @override
+  Future<EdfaPayNfcStatus> checkNfcStatus() async {
+    if (!isPlatformSupported) {
+      return const EdfaPayNfcStatus(hasFeature: false, enabled: false);
+    }
+    try {
+      final result = await _capabilities.invokeMapMethod<String, dynamic>(
+        'checkNfcStatus',
+      );
+      return EdfaPayNfcStatus(
+        hasFeature: result?['hasFeature'] == true,
+        enabled: result?['enabled'] == true,
+      );
+    } catch (_) {
+      return const EdfaPayNfcStatus(hasFeature: false, enabled: false);
     }
   }
 
@@ -118,6 +141,7 @@ class FluxEdfapayNative extends EdfaPayPlatform {
         errorMessage: 'EdfaPay not initialized. Call ensureInitialized first.',
       );
     }
+
     await ensureInitialized(config);
 
     final completer = Completer<EdfaPayPurchaseResult>();

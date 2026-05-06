@@ -54,6 +54,16 @@ class EdfaPayConfig {
   }
 }
 
+/// NFC capability of the host device.
+class EdfaPayNfcStatus {
+  const EdfaPayNfcStatus({required this.hasFeature, required this.enabled});
+
+  final bool hasFeature;
+  final bool enabled;
+
+  bool get ready => hasFeature && enabled;
+}
+
 /// The interface that implementations of EdfaPay SoftPOS must implement.
 ///
 /// Platform implementations should `extend` this class. The default instance
@@ -94,6 +104,13 @@ abstract class EdfaPayPlatform extends PlatformInterface {
       success: false,
       errorMessage: 'EdfaPay SoftPOS is not enabled in this build.',
     );
+  }
+
+  /// Reports whether the device has an NFC adapter and whether it is enabled.
+  /// Used to short-circuit before reaching the SDK's scan screen, which
+  /// crashes with NPE when NFC is unavailable.
+  Future<EdfaPayNfcStatus> checkNfcStatus() async {
+    return const EdfaPayNfcStatus(hasFeature: false, enabled: false);
   }
 }
 

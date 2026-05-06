@@ -19,4 +19,5 @@ flutter:
     platforms:
       android:
         package: com.inspireui.flux_edfapay_native
+        pluginClass: FluxEdfapayNativePlugin
         dartPluginClass: FluxEdfapayNative
