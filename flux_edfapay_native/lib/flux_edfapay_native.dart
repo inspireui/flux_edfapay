@@ -144,18 +144,95 @@ class FluxEdfapayNative extends EdfaPayPlatform {
 
     await ensureInitialized(config);
 
+    final params = sdk.TxnParams(
+      amount: amount.toStringAsFixed(2),
+      orderId: orderId,
+    );
+
+    return _runTransaction(
+      label: 'purchase',
+      invoke:
+          ({
+            required onPaymentProcessComplete,
+            required onCancelByUser,
+            required onCardScanTimerEnd,
+            required onRequestTimerEnd,
+            required onError,
+          }) => sdk.EdfaPayPlugin.purchase(
+            txnParams: params,
+            flowType: sdk.FlowType.DETAIL,
+            onPaymentProcessComplete: onPaymentProcessComplete,
+            onCancelByUser: onCancelByUser,
+            onCardScanTimerEnd: onCardScanTimerEnd,
+            onRequestTimerEnd: onRequestTimerEnd,
+            onError: onError,
+          ),
+    );
+  }
+
+  @override
+  Future<EdfaPayPurchaseResult> refund({
+    required double amount,
+    required String rrn,
+    required DateTime transactionDate,
+    String? orderId,
+  }) async {
+    final config = _config;
+    if (config == null) {
+      return const EdfaPayPurchaseResult(
+        success: false,
+        errorMessage: 'EdfaPay not initialized. Call ensureInitialized first.',
+      );
+    }
+
+    await ensureInitialized(config);
+
+    final params = sdk.TxnParams(
+      amount: amount.toStringAsFixed(2),
+      orderId: orderId,
+      originalTransaction: sdk.Transaction.withRRN(rrn, transactionDate),
+    );
+
+    return _runTransaction(
+      label: 'refund',
+      invoke:
+          ({
+            required onPaymentProcessComplete,
+            required onCancelByUser,
+            required onCardScanTimerEnd,
+            required onRequestTimerEnd,
+            required onError,
+          }) => sdk.EdfaPayPlugin.refund(
+            txnParams: params,
+            flowType: sdk.FlowType.DETAIL,
+            onPaymentProcessComplete: onPaymentProcessComplete,
+            onCancelByUser: onCancelByUser,
+            onCardScanTimerEnd: onCardScanTimerEnd,
+            onRequestTimerEnd: onRequestTimerEnd,
+            onError: onError,
+          ),
+    );
+  }
+
+  Future<EdfaPayPurchaseResult> _runTransaction({
+    required String label,
+    required Future<void> Function({
+      required void Function(bool, String?, Map<String, dynamic>?, bool)
+      onPaymentProcessComplete,
+      required void Function() onCancelByUser,
+      required void Function() onCardScanTimerEnd,
+      required void Function() onRequestTimerEnd,
+      required void Function(Map<String, dynamic>) onError,
+    })
+    invoke,
+  }) async {
     final completer = Completer<EdfaPayPurchaseResult>();
 
     void completeOnce(EdfaPayPurchaseResult result) {
       if (!completer.isCompleted) completer.complete(result);
     }
 
-    await sdk.EdfaPayPlugin.purchase(
-      txnParams: sdk.TxnParams(
-        amount: amount.toStringAsFixed(2),
-        orderId: orderId,
-      ),
-      flowType: sdk.FlowType.DETAIL,
+    await invoke(
       onPaymentProcessComplete:
           (
             bool status,
@@ -174,10 +251,10 @@ class FluxEdfapayNative extends EdfaPayPlatform {
           },
       onCancelByUser: () {
         completeOnce(
-          const EdfaPayPurchaseResult(
+          EdfaPayPurchaseResult(
             success: false,
             cancelled: true,
-            errorMessage: 'Payment cancelled by user',
+            errorMessage: 'EdfaPay $label cancelled by user',
           ),
         );
       },
@@ -191,9 +268,9 @@ class FluxEdfapayNative extends EdfaPayPlatform {
       },
       onRequestTimerEnd: () {
         completeOnce(
-          const EdfaPayPurchaseResult(
+          EdfaPayPurchaseResult(
             success: false,
-            errorMessage: 'Payment request timed out',
+            errorMessage: 'EdfaPay $label request timed out',
           ),
         );
       },
@@ -202,7 +279,7 @@ class FluxEdfapayNative extends EdfaPayPlatform {
           EdfaPayPurchaseResult(
             success: false,
             errorMessage:
-                error['message']?.toString() ?? 'EdfaPay payment failed',
+                error['message']?.toString() ?? 'EdfaPay $label failed',
           ),
         );
       },

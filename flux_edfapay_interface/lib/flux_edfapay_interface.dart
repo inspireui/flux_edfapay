@@ -106,6 +106,23 @@ abstract class EdfaPayPlatform extends PlatformInterface {
     );
   }
 
+  /// Refund a previously completed purchase. Requires the customer to tap
+  /// the original card/device again on the same SoftPOS terminal.
+  ///
+  /// [rrn] and [transactionDate] identify the original purchase and must
+  /// be obtained from the [EdfaPayPurchaseResult] returned by [purchase].
+  Future<EdfaPayPurchaseResult> refund({
+    required double amount,
+    required String rrn,
+    required DateTime transactionDate,
+    String? orderId,
+  }) async {
+    return const EdfaPayPurchaseResult(
+      success: false,
+      errorMessage: 'EdfaPay SoftPOS is not enabled in this build.',
+    );
+  }
+
   /// Reports whether the device has an NFC adapter and whether it is enabled.
   /// Used to short-circuit before reaching the SDK's scan screen, which
   /// crashes with NPE when NFC is unavailable.
