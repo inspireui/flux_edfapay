@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   flux_edfapay_interface:
     path: ../flux_edfapay_interface
-  edfapay_softpos_sdk: 1.0.6+6
+  edfapay_softpos_sdk: 1.0.7-beta.6
 
 flutter:
   plugin:
